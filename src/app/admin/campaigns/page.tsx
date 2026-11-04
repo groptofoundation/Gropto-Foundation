@@ -254,3 +254,4 @@ export default function AdminCampaignsPage() {
     </div>
   );
 }
+

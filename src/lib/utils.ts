@@ -32,3 +32,4 @@ export function generateSecureToken(prefix: string = "GRP"): string {
   }
   return `${prefix}-${randomPart.slice(0, 4)}-${randomPart.slice(4)}`;
 }
+

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import PublicLayout from "@/components/PublicLayout";
 import { formatCurrency } from "@/lib/utils";
@@ -17,11 +16,11 @@ import {
   ShieldAlert,
   Star,
   Quote,
-  Sparkles,
   ExternalLink,
+  Sparkles,
 } from "lucide-react";
 
-export const revalidate = 60; // ISR cache revalidation every minute
+export const revalidate = 60;
 
 const iconMap: Record<string, any> = {
   Utensils,
@@ -47,7 +46,7 @@ export default async function HomePage() {
     take: 6,
   });
 
-  // 3. Fetch Active Campaigns and compute verified raised amount strictly on server
+  // 3. Fetch Active Campaigns with server-verified raised totals
   const rawCampaigns = await prisma.campaign.findMany({
     where: { status: "ACTIVE" },
     include: {
@@ -69,7 +68,7 @@ export default async function HomePage() {
     };
   });
 
-  // 4. Fetch Partners
+  // 4. Fetch Institutional Partners
   const partners = await prisma.partnerOrganisation.findMany({
     where: { permissionOnFile: true },
     take: 8,
@@ -91,180 +90,187 @@ export default async function HomePage() {
 
   return (
     <PublicLayout>
-      {/* SECTION 3: Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/60 via-white to-white py-14 sm:py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Column: Headline & CTAs */}
-            <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100 text-brand-700 text-xs sm:text-sm font-semibold tracking-wide shadow-sm">
-                <Sparkles className="w-4 h-4 text-brand-500" />
-                <span>Empowering 50,000+ Lives Across India</span>
+      {/* ========================================================
+          HERO SECTION (Matching bhartekadamfoundation.org structure)
+      ======================================================== */}
+      <section className="relative w-full overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-20">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Eyebrow, H1, Description, Dual CTAs, Trust Badges */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="eyebrow">
+                Verified Social Mission
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.12]">
-                Transforming Lives With{" "}
-                <span className="text-brand-500 underline decoration-brand-200 underline-offset-8">
-                  Radical
-                </span>{" "}
-                Transparency.
+              <h1 className="font-display text-[44px] sm:text-[60px] lg:text-[72px] font-extrabold text-[#0D1B2A] leading-[1.0] tracking-[-0.045em]">
+                Transforming lives<br />
+                with <em className="text-[#EB5425] not-italic italic">radical</em><br />
+                transparency.
               </h1>
 
-              <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
-                Gropto Foundation is committed to verified social change. Every rupee donated
-                is publicly tracked, every meal served is audited, and every child supported
-                is accounted for. Zero guesswork, pure impact.
+              <p className="text-base sm:text-[17px] text-[#667085] leading-[1.72] max-w-[530px]">
+                Based in Delhi NCR, Gropto Foundation empowers children, families, women,
+                and vulnerable communities through evidence-backed nutrition, digital classrooms,
+                and emergency relief programmes.
               </p>
 
-              {/* Dual CTAs */}
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              {/* Dual Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link
                   href="/donate"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white font-bold text-base px-8 py-4 rounded-full shadow-xl shadow-brand-500/25 transition-all transform hover:-translate-y-0.5"
+                  className="premium-btn primary"
                 >
-                  <Heart className="w-5 h-5 fill-white" />
-                  <span>Donate to a Cause</span>
+                  <Heart className="w-4 h-4 fill-white" />
+                  <span>Donate Now</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <Link
                   href="/volunteer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-50 active:bg-gray-100 text-gray-800 font-bold text-base px-8 py-4 rounded-full border-2 border-gray-200 hover:border-brand-300 shadow-sm transition-all"
+                  className="premium-btn secondary"
                 >
-                  <Users className="w-5 h-5 text-brand-500" />
+                  <Users className="w-4 h-4 text-[#EB5425]" />
                   <span>Join as Volunteer</span>
                 </Link>
               </div>
 
-              {/* Credibility highlights */}
-              <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-gray-500 font-medium">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Direct Field Execution
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Verifiable Donation Receipts
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Tamper-Proof Certificates
-                </span>
+              {/* Trust Badges Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 max-w-[560px]">
+                <div className="trust-badge">
+                  <i>✓</i>
+                  <span>Direct Field Execution</span>
+                </div>
+                <div className="trust-badge">
+                  <i>✓</i>
+                  <span>Audited Evidence</span>
+                </div>
+                <div className="trust-badge">
+                  <i>✓</i>
+                  <span>Verifiable E-Receipts</span>
+                </div>
               </div>
             </div>
 
-            {/* Right Column: Hero Collage & Floating Chips */}
+            {/* Right Column: Hero Photo & Floating Stat Chips */}
             <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div className="relative mx-auto max-w-[480px]">
                 {/* Main Hero Photo */}
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] sm:aspect-square">
+                <div className="relative rounded-[32px] overflow-hidden shadow-[0_24px_50px_rgba(13,27,42,0.16)] border-4 border-white aspect-[4/3] sm:aspect-square">
                   <img
                     src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1000&q=80"
-                    alt="Gropto Foundation Child Nutrition Program"
+                    alt="Gropto Foundation Nutrition Drive"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                  <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <span className="text-xs uppercase font-bold tracking-wider text-brand-300">
-                      On-Ground Mission
+                  <div className="absolute bottom-5 left-5 right-5 text-white">
+                    <span className="font-mono text-[10px] uppercase font-bold tracking-widest text-[#FF7A1A] block">
+                      Field Intervention
                     </span>
-                    <p className="text-sm font-semibold">
-                      Nutritious hot meal distribution in urban settlements
+                    <p className="font-display text-lg font-bold">
+                      Daily nutritious meal distribution in informal urban settlements
                     </p>
                   </div>
                 </div>
 
-                {/* Floating Stat Chip 1 */}
-                <div className="absolute -top-4 -left-4 sm:-left-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-gray-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 font-medium">Progress Calculation</div>
-                    <div className="text-sm font-extrabold text-gray-900">100% Server Verified</div>
-                  </div>
+                {/* Floating Stat Chip A (Top Left) */}
+                <div className="floating-stat -top-5 -left-4 sm:-left-8">
+                  <b>100%</b>
+                  <small>Server-Verified Progress</small>
                 </div>
 
-                {/* Floating Stat Chip 2 */}
-                <div className="absolute -bottom-5 -right-4 sm:-right-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-xl border border-gray-100 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center font-bold">
-                    <Utensils className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 font-medium">Daily Meals Delivered</div>
-                    <div className="text-sm font-extrabold text-gray-900">3,80,000+ Nutri-Meals</div>
-                  </div>
+                {/* Floating Stat Chip B (Bottom Right) */}
+                <div className="floating-stat -bottom-5 -right-4 sm:-right-8">
+                  <b>3.8 Lakh+</b>
+                  <small>Nutri-Meals Delivered</small>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* SECTION 4: Impact Counters (Admin-Managed Verifiable Metrics) */}
-      <section className="py-12 bg-white border-y border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {impactCounters.map((counter, idx) => (
-              <div
-                key={counter.id}
-                className="bg-gray-50 hover:bg-brand-50/50 rounded-2xl p-6 border border-gray-200/70 hover:border-brand-200 transition-all text-center flex flex-col justify-between"
-              >
-                <div>
-                  <div className="text-3xl sm:text-4xl font-extrabold text-brand-500 tracking-tight">
-                    {counter.actual.toLocaleString("en-IN")}{counter.unit}
-                  </div>
-                  <h3 className="mt-2 text-sm sm:text-base font-bold text-gray-900">
-                    {counter.metric}
-                  </h3>
+        {/* HERO STATS BAR (Counters Strip) */}
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 mt-16">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-5 sm:p-7 rounded-[28px] bg-[#F5EFE6] border border-[#0D1B2A]/10 shadow-[0_8px_25px_rgba(13,27,42,0.04)]">
+            {impactCounters.map((counter) => (
+              <article key={counter.id} className="text-center p-3">
+                <div className="font-display text-3xl sm:text-4xl font-extrabold text-[#EB5425] tracking-tight">
+                  {counter.actual.toLocaleString("en-IN")}{counter.unit}
                 </div>
-                <div className="mt-4 pt-3 border-t border-gray-200/60 text-[11px] text-gray-500">
-                  <span className="font-semibold text-gray-700">{counter.reportingPeriod}</span>
-                  <p className="truncate text-gray-400 mt-0.5" title={counter.evidenceSource}>
-                    Ref: {counter.evidenceSource}
-                  </p>
+                <div className="text-xs sm:text-sm font-bold text-[#0D1B2A] mt-1.5 leading-snug">
+                  {counter.metric}
                 </div>
-              </div>
+                <div className="font-mono text-[10px] text-[#667085] mt-1">
+                  {counter.reportingPeriod}
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: About Teaser */}
-      <section className="py-16 sm:py-20 bg-gray-50/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      {/* ========================================================
+          SECTION 2: ABOUT THE FOUNDATION (home-about-premium)
+      ======================================================== */}
+      <section className="py-16 sm:py-24 bg-white border-y border-[#0D1B2A]/5">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            {/* Visual with Main Photo + Overlapping Inset */}
             <div className="lg:col-span-6 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[16/10]">
+              <div className="relative rounded-[28px] overflow-hidden shadow-xl aspect-[4/3] border-4 border-[#F5EFE6]">
                 <img
-                  src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80"
-                  alt="About Gropto Foundation Volunteers"
+                  src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1000&q=80"
+                  alt="Gropto Foundation community action"
                   className="w-full h-full object-cover"
                 />
+                <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-md px-4 py-2 rounded-xl text-xs font-bold text-[#0D1B2A] shadow-md">
+                  <span className="text-[#EB5425] font-mono uppercase mr-1">Audited</span>
+                  <span>Rising with Communities</span>
+                </div>
               </div>
             </div>
 
+            {/* Copy Side */}
             <div className="lg:col-span-6 space-y-5">
-              <div className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-                Who We Are
+              <div className="eyebrow">
+                About the Foundation
               </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
-                A Mission Founded on{" "}
-                <span className="text-brand-500">Accountability</span> and Community Action.
+              <h2 className="section-title">
+                Small actions. <em className="text-[#EB5425]">Lasting change.</em>
               </h2>
-              <p className="text-base text-gray-600 leading-relaxed">
+              <p className="text-base sm:text-[17px] text-[#667085] leading-[1.72]">
                 Gropto Foundation was established with a singular conviction: philanthropic work
                 must be defensible, transparent, and direct. We partner with grassroots leaders,
                 schools, healthcare workers, and corporate entities to eradicate childhood hunger,
                 bring first-generation learners into smart classrooms, and provide immediate relief
                 during climatic disasters.
               </p>
-              <div className="pt-2">
+
+              <div className="grid grid-cols-2 gap-3 pt-2 text-xs font-bold text-[#0D1B2A]">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#EB5425]"></span>
+                  <span>100% Public Fund Tracking</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#EB5425]"></span>
+                  <span>Consented Beneficiary Dignity</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#EB5425]"></span>
+                  <span>Multi-City Zonal Chapters</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#EB5425]"></span>
+                  <span>Non-Sequential QR Certificates</span>
+                </div>
+              </div>
+
+              <div className="pt-4">
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2 text-brand-600 hover:text-brand-700 font-bold text-sm group"
+                  className="premium-btn secondary"
                 >
-                  <span>Learn more about our governance & values</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <span>Discover Our Story</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -272,101 +278,101 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 6: Programme Cards (Focus Areas) */}
-      <section className="py-16 sm:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-              Our Core Focus Areas
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
-              Sustainable Solutions for Lasting Social Change
-            </h2>
-            <p className="mt-3 text-base text-gray-600">
-              Explore our structured intervention programs across nutrition, digital learning,
-              preventive health, and emergency relief.
-            </p>
-          </div>
+      {/* ========================================================
+          SECTION 3: OUR IMPACT PROGRAMMES (programs-section)
+      ======================================================== */}
+      <section className="py-16 sm:py-24 bg-[#FDFAF4]">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div>
+              <div className="eyebrow">
+                Our Impact Programmes
+              </div>
+              <h2 className="section-title">
+                Our Work on the <em className="text-[#EB5425]">Ground</em>
+              </h2>
+              <p className="text-sm sm:text-base text-[#667085] mt-2 max-w-xl">
+                Impact created through action, compassion and meaningful community participation.
+              </p>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {programmes.map((prog) => {
-              const IconComponent = iconMap[prog.iconName] || Heart;
-              return (
-                <div
-                  key={prog.id}
-                  className="group bg-white rounded-3xl overflow-hidden border border-gray-200/80 hover:border-brand-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={prog.image}
-                        alt={prog.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-brand-600 shadow-md">
-                        {prog.category}
-                      </div>
-                    </div>
-
-                    <div className="p-6">
-                      <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
-                        <IconComponent className="w-5 h-5" />
-                      </div>
-                      <h3 className="text-xl font-bold text-gray-900 group-hover:text-brand-600 transition-colors">
-                        {prog.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                        {prog.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-6 pb-6 pt-2">
-                    <Link
-                      href={`/programmes/${prog.slug}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-500 hover:text-brand-600"
-                    >
-                      <span>Explore Programme</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-12 text-center">
             <Link
               href="/programmes"
-              className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-sm px-6 py-3 rounded-full transition-colors"
+              className="mt-4 md:mt-0 text-xs font-bold font-mono uppercase tracking-wider text-[#EB5425] hover:text-[#d94214] flex items-center gap-1.5"
             >
-              <span>View All Programmes</span>
+              <span>View All Focus Areas</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {programmes.map((prog) => {
+              const IconComp = iconMap[prog.iconName] || Heart;
+              return (
+                <article
+                  key={prog.id}
+                  className="bkf-card p-7 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="w-12 h-12 rounded-2xl bg-[#F5EFE6] text-[#EB5425] flex items-center justify-center mb-5 shadow-xs">
+                      <IconComp className="w-6 h-6" />
+                    </div>
+
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#EB5425] block">
+                      {prog.category}
+                    </span>
+
+                    <h3 className="font-display text-xl font-bold text-[#0D1B2A] mt-1.5 leading-snug">
+                      {prog.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-[#667085] mt-2.5 leading-relaxed line-clamp-3">
+                      {prog.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-6 mt-6 border-t border-[#0D1B2A]/5 flex items-center justify-between">
+                    <span className="text-[11px] font-mono text-[#667085]">
+                      {prog.location || "Pan-India"}
+                    </span>
+                    <Link
+                      href={`/programmes/${prog.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#EB5425] hover:underline"
+                    >
+                      <span>Explore</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* SECTION 8: Live Campaigns with Verified Raised Progress */}
-      <section className="py-16 sm:py-24 bg-gray-50/70 border-y border-gray-200/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* ========================================================
+          SECTION 5: LIVE CAMPAIGNS (campaign-section)
+      ======================================================== */}
+      <section className="py-16 sm:py-24 bg-white border-y border-[#0D1B2A]/5">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
             <div>
-              <span className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-                Urgent Causes
-              </span>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
-                Active Campaigns Seeking Your Support
+              <div className="eyebrow">
+                Live Campaigns
+              </div>
+              <h2 className="section-title">
+                Support Active <em className="text-[#EB5425]">Causes</em>
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-gray-600 max-w-xl">
+              <p className="text-sm sm:text-base text-[#667085] mt-2 max-w-xl">
                 Every rupee shown below is aggregated solely from verified bank/gateway transactions.
               </p>
             </div>
+
             <Link
               href="/campaigns"
-              className="mt-4 md:mt-0 text-sm font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+              className="mt-4 md:mt-0 text-xs font-bold font-mono uppercase tracking-wider text-[#EB5425] hover:text-[#d94214] flex items-center gap-1.5"
             >
-              <span>View all active appeals</span>
+              <span>View All Appeals</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -375,48 +381,48 @@ export default async function HomePage() {
             {campaigns.map((camp) => (
               <div
                 key={camp.id}
-                className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+                className="bkf-card overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-52 overflow-hidden">
+                  <div className="relative h-56 overflow-hidden">
                     <img
                       src={camp.image}
                       alt={camp.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 right-3 bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-md">
+                    <div className="absolute top-3 right-3 bg-emerald-600 text-white font-mono text-[10px] font-bold px-3 py-1 rounded-full shadow-md">
                       Verified Campaign
                     </div>
                   </div>
 
                   <div className="p-6">
-                    <span className="text-xs font-bold text-brand-600 uppercase tracking-wider">
+                    <span className="font-mono text-[10px] font-bold text-[#EB5425] uppercase tracking-wider">
                       {camp.category}
                     </span>
-                    <h3 className="mt-1 text-lg font-bold text-gray-900 hover:text-brand-600 transition-colors">
+                    <h3 className="font-display text-lg font-bold text-[#0D1B2A] mt-1 leading-snug hover:text-[#EB5425] transition-colors">
                       <Link href={`/campaigns/${camp.slug}`}>{camp.title}</Link>
                     </h3>
-                    <p className="mt-2 text-xs sm:text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                    <p className="mt-2 text-xs text-[#667085] line-clamp-2 leading-relaxed">
                       {camp.description}
                     </p>
 
-                    {/* Progress Bar (Server-Calculated) */}
+                    {/* Progress Bar (Strictly server calculated) */}
                     <div className="mt-5 space-y-2">
                       <div className="flex justify-between items-center text-xs font-bold">
-                        <span className="text-brand-600">
+                        <span className="text-[#EB5425]">
                           {formatCurrency(camp.verifiedRaised)}
-                          <span className="font-normal text-gray-500"> raised</span>
+                          <span className="font-normal text-[#667085]"> raised</span>
                         </span>
-                        <span className="text-gray-900">{camp.progress}%</span>
+                        <span className="text-[#0D1B2A]">{camp.progress}%</span>
                       </div>
-                      <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-brand-500 to-brand-600 rounded-full transition-all duration-1000"
+                          className="h-full bg-gradient-to-r from-[#FF7A1A] to-[#EB5425] rounded-full"
                           style={{ width: `${camp.progress}%` }}
                         ></div>
                       </div>
-                      <div className="text-[11px] text-gray-500 text-right">
-                        Goal: {formatCurrency(camp.goalAmount)}
+                      <div className="font-mono text-[10px] text-[#667085] text-right">
+                        Target: {formatCurrency(camp.goalAmount)}
                       </div>
                     </div>
                   </div>
@@ -425,7 +431,7 @@ export default async function HomePage() {
                 <div className="p-6 pt-0">
                   <Link
                     href={`/donate?campaign=${camp.slug}`}
-                    className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm py-3 rounded-xl shadow-md shadow-brand-500/20 transition-all"
+                    className="w-full flex items-center justify-center gap-2 bg-[#EB5425] hover:bg-[#d94214] text-white font-black text-xs py-3.5 rounded-full shadow-md shadow-[#EB5425]/25 transition-all"
                   >
                     <Heart className="w-4 h-4 fill-white" />
                     <span>Donate to this Campaign</span>
@@ -437,139 +443,158 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 11: Get Involved Blocks (Volunteer & Celebrate With Us) */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Banner 1: Volunteer */}
-            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-brand-500 to-brand-700 text-white p-8 sm:p-10 shadow-xl flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <Users className="w-6 h-6 text-white" />
+      {/* ========================================================
+          SECTION 6: INSTITUTIONAL NETWORK MARQUEE (units-section)
+      ======================================================== */}
+      <section className="py-12 bg-[#F5EFE6] border-b border-[#0D1B2A]/10 overflow-hidden">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8 mb-6 text-center">
+          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#667085]">
+            Approved Institutional Network & Partner Entities
+          </span>
+        </div>
+
+        <div className="relative w-full overflow-hidden">
+          <div className="animate-marquee flex items-center gap-8">
+            {partners.concat(partners).map((partner, i) => (
+              <div
+                key={`${partner.id}-${i}`}
+                className="flex items-center gap-2.5 px-5 py-2.5 bg-white rounded-full border border-[#0D1B2A]/10 shadow-xs shrink-0"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#EB5425]"></span>
+                <span className="font-bold text-xs text-[#0D1B2A]">{partner.name}</span>
+                <span className="text-[10px] text-[#667085] font-mono">({partner.sector})</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 7: OUR CHANGEMAKERS TEAM (members-section)
+      ======================================================== */}
+      <section className="py-16 sm:py-24 bg-[#FDFAF4]">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <div className="eyebrow justify-center">
+              Our Changemakers
+            </div>
+            <h2 className="section-title">
+              The Heart of <em className="text-[#EB5425]">Gropto Foundation</em>
+            </h2>
+            <p className="text-sm text-[#667085] mt-2">
+              Leadership, field managers and coordinators dedicated to accountable social action.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {teamMembers.map((member) => (
+              <article
+                key={member.id}
+                className="bkf-card p-6 text-center flex flex-col items-center justify-between"
+              >
+                <div>
+                  <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-[#EB5425]/30 mb-4 shadow-md mx-auto">
+                    <img
+                      src={member.photoUrl}
+                      alt={member.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <h3 className="font-display font-bold text-base text-[#0D1B2A]">{member.name}</h3>
+                  <div className="text-[11px] font-bold text-[#EB5425] font-mono uppercase mt-1">
+                    {member.designation}
+                  </div>
+                  <p className="mt-2.5 text-xs text-[#667085] leading-relaxed line-clamp-3">
+                    {member.bio}
+                  </p>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                  Join Our Volunteer Force
+
+                <div className="pt-4 mt-4 border-t border-[#0D1B2A]/5 w-full">
+                  <Link
+                    href="/team"
+                    className="text-[11px] font-bold text-[#0D1B2A] hover:text-[#EB5425] transition-colors"
+                  >
+                    View Profile →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 8: DUAL CTA GRID (Join the Movement & Celebrate)
+      ======================================================== */}
+      <section className="py-16 sm:py-20 bg-white border-y border-[#0D1B2A]/5">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* CTA 1: Volunteer */}
+            <article className="rounded-[32px] p-8 sm:p-12 text-white bg-gradient-to-br from-[#FF7A1A] to-[#c94312] shadow-xl flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="font-mono text-xs font-bold uppercase tracking-wider text-orange-100">
+                  Join the Movement
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                  Volunteer or intern with Gropto Foundation
                 </h3>
-                <p className="text-sm sm:text-base text-brand-50 leading-relaxed">
-                  Contribute your skills in weekend teaching, disaster relief distribution,
-                  or health camp coordination. Receive verified volunteer certificates and real impact hours.
+                <p className="text-xs sm:text-sm text-orange-50/90 leading-relaxed max-w-md">
+                  Work with children, support nutrition logistics, lead awareness drives,
+                  build leadership and earn cryptographically verified certificates.
                 </p>
               </div>
 
               <div className="pt-8">
                 <Link
                   href="/volunteer"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-brand-50 text-brand-600 font-bold text-sm px-6 py-3 rounded-full shadow-md transition-all"
+                  className="inline-flex items-center gap-2 bg-white text-[#0D1B2A] font-extrabold text-xs px-6 py-3.5 rounded-full shadow-md hover:bg-orange-50 transition-all"
                 >
-                  <span>Apply to Volunteer</span>
+                  <span>Start Volunteering</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
-            </div>
+            </article>
 
-            {/* Banner 2: Celebrate with Us */}
-            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-800 text-white p-8 sm:p-10 shadow-xl flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <CalendarHeart className="w-6 h-6 text-white" />
+            {/* CTA 2: Celebrate */}
+            <article className="rounded-[32px] p-8 sm:p-12 text-white bg-gradient-to-br from-[#0D1B2A] to-[#1A4A7A] shadow-xl flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#FF7A1A]">
+                  Celebrate with Purpose
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-                  Celebrate With Us
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold leading-tight">
+                  Sponsor meals, kits, groceries, or a special day
                 </h3>
-                <p className="text-sm sm:text-base text-emerald-50 leading-relaxed">
-                  Dedicate your birthday, anniversary, or milestone day by sponsoring a meal
-                  drive or learning kit distribution for 100+ children in need.
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+                  Make birthdays, anniversaries and milestones memorable by sharing hot nutritious
+                  feasts and school kits with hundreds of underprivileged children.
                 </p>
               </div>
 
               <div className="pt-8">
                 <Link
                   href="/celebrate"
-                  className="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-sm px-6 py-3 rounded-full shadow-md transition-all"
+                  className="inline-flex items-center gap-2 bg-[#EB5425] text-white font-extrabold text-xs px-6 py-3.5 rounded-full shadow-md hover:bg-[#d94214] transition-all"
                 >
                   <span>Sponsor a Celebration</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 9: TESTIMONIALS & REVIEWS SHOWCASE
+      ======================================================== */}
+      <section className="py-16 sm:py-24 bg-[#FDFAF4]">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <div className="eyebrow justify-center">
+              Supporter Reviews
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 9: Institutional Partner Logo Strip (Scrolling Marquee) */}
-      <section className="py-12 bg-gray-50 border-y border-gray-200/60 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-            Institutional Network & CSR Collaborations (Approved)
-          </span>
-        </div>
-
-        <div className="relative w-full overflow-hidden">
-          <div className="animate-marquee flex items-center gap-12 text-gray-500 font-bold text-sm sm:text-base">
-            {partners.concat(partners).map((partner, i) => (
-              <div
-                key={`${partner.id}-${i}`}
-                className="flex items-center gap-3 px-6 py-3 bg-white rounded-2xl border border-gray-200/80 shadow-sm shrink-0"
-              >
-                <div className="w-3 h-3 rounded-full bg-brand-500"></div>
-                <span className="text-gray-800 font-bold tracking-tight">{partner.name}</span>
-                <span className="text-[11px] text-gray-400 font-normal">({partner.sector})</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 10: Team Showcase */}
-      <section className="py-16 sm:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-              Approved Leadership
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
-              Driven by Integrity & Experience
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-gray-600">
-              Meet the dedicated professionals leading Gropto Foundation's governance and field operations.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers.map((member) => (
-              <div
-                key={member.id}
-                className="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200/80 p-5 text-center flex flex-col items-center"
-              >
-                <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-brand-500/30 mb-4 shadow-md">
-                  <img
-                    src={member.photoUrl}
-                    alt={member.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <h3 className="font-extrabold text-base text-gray-900">{member.name}</h3>
-                <div className="text-xs font-semibold text-brand-600 mt-1">
-                  {member.designation}
-                </div>
-                <p className="mt-3 text-xs text-gray-600 leading-relaxed line-clamp-3">
-                  {member.bio}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 12: Testimonials Carousel / Cards */}
-      <section className="py-16 sm:py-20 bg-gray-50/70 border-t border-gray-200/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-              Voices of Trust
-            </span>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">
-              What Supporters & Partners Say
+            <h2 className="section-title">
+              What People <em className="text-[#EB5425]">Say</em>
             </h2>
           </div>
 
@@ -577,24 +602,23 @@ export default async function HomePage() {
             {testimonials.map((test) => (
               <div
                 key={test.id}
-                className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm flex flex-col justify-between"
+                className="bkf-card p-8 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center gap-1 text-amber-400 mb-4">
+                  <div className="flex items-center gap-1 text-amber-400 mb-3">
                     {[...Array(test.rating)].map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-amber-400" />
                     ))}
                   </div>
-                  <Quote className="w-8 h-8 text-brand-200 mb-3" />
-                  <p className="text-sm text-gray-700 italic leading-relaxed">
+                  <p className="font-display text-sm text-[#1A2332] italic leading-relaxed">
                     "{test.reviewText}"
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-gray-100">
-                  <div className="font-bold text-sm text-gray-900">{test.reviewerName}</div>
-                  <div className="text-xs text-brand-600">{test.roleOrTitle}</div>
-                  <div className="text-[10px] text-gray-400 mt-0.5">Source: {test.source}</div>
+                <div className="mt-6 pt-4 border-t border-[#0D1B2A]/5">
+                  <div className="font-bold text-sm text-[#0D1B2A]">{test.reviewerName}</div>
+                  <div className="text-xs text-[#EB5425] font-semibold">{test.roleOrTitle}</div>
+                  <div className="font-mono text-[9px] text-[#667085] mt-0.5">Source: {test.source}</div>
                 </div>
               </div>
             ))}
@@ -602,23 +626,25 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 13: Curated Social Feed */}
-      <section className="py-16 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* ========================================================
+          SECTION 10: FROM INSTAGRAM (instagram-showcase-section)
+      ======================================================== */}
+      <section className="py-16 sm:py-20 bg-white border-t border-[#0D1B2A]/5">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
             <div>
-              <span className="text-xs uppercase font-extrabold tracking-widest text-brand-600">
-                Ground Reality
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-                Moments From the Field
+              <div className="eyebrow">
+                From Instagram
+              </div>
+              <h2 className="section-title">
+                Follow Our Work in <em className="text-[#EB5425]">Action</em>
               </h2>
             </div>
             <a
               href="https://instagram.com"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-700"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#EB5425] hover:underline"
             >
               <span>Follow @groptofoundation on Instagram</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -646,14 +672,14 @@ export default async function HomePage() {
             ].map((post, idx) => (
               <div
                 key={idx}
-                className="group relative rounded-2xl overflow-hidden shadow-sm border border-gray-100 aspect-square"
+                className="group relative rounded-2xl overflow-hidden shadow-xs border border-gray-100 aspect-square"
               >
                 <img
                   src={post.img}
                   alt="Gropto field update"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
                   <p className="text-xs leading-snug line-clamp-3">{post.caption}</p>
                 </div>
               </div>

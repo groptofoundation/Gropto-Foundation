@@ -1,67 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --primary-orange: #EB5425;
-  --primary-orange-hover: #d94214;
+  --orange: #EB5425;
+  --orange2: #FF7A1A;
+  --gold: #F6B73C;
+  --cream: #FDFAF4;
+  --beige: #F5EFE6;
+  --navy: #0D1B2A;
+  --blue: #1A4A7A;
+  --green: #17683F;
+  --ink: #1A2332;
+  --muted: #667085;
+  --line: rgba(13, 27, 42, 0.11);
+  --display: 'Playfair Display', Georgia, serif;
+  --body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
-  color: #1f2937;
-  background-color: #ffffff;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  margin: 0;
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
+a {
+  text-decoration: none;
+  color: inherit;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* Heading & Eyebrow Styling matching reference site */
+.font-display {
+  font-family: var(--display);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+.font-body {
+  font-family: var(--body);
 }
 
-/* Continuous scrolling marquee for partners */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+.font-mono {
+  font-family: var(--mono);
 }
 
-.animate-marquee {
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--orange);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--orange);
+  display: inline-block;
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--navy);
+  margin-top: 8px;
+}
+
+.section-title em {
+  color: var(--orange);
+  font-style: italic;
+}
+
+/* Runner track marquee */
+@keyframes runner {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.runner-track {
   display: flex;
   width: max-content;
-  animation: marquee 30s linear infinite;
+  height: 100%;
+  align-items: center;
+  animation: runner 32s linear infinite;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.animate-marquee:hover {
+.runner-track span {
+  white-space: nowrap;
+  padding: 0 24px;
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.top-runner:hover .runner-track {
   animation-play-state: paused;
+}
+
+/* Buttons */
+.premium-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  transition: all 0.25s ease;
+  min-height: 48px;
+}
+
+.premium-btn.primary {
+  background: linear-gradient(135deg, var(--orange2), var(--orange), #c94312);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(235, 84, 37, 0.28);
+}
+
+.premium-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(235, 84, 37, 0.35);
+}
+
+.premium-btn.secondary {
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid rgba(235, 84, 37, 0.22);
+  box-shadow: 0 10px 24px rgba(13, 27, 42, 0.08);
+}
+
+.premium-btn.secondary:hover {
+  transform: translateY(-2px);
+  background: #fff8f5;
+  border-color: var(--orange);
+}
+
+/* Trust Badges below Hero */
+.trust-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff, #fff6ee);
+  border: 1px solid rgba(235, 84, 37, 0.16);
+  box-shadow: 0 8px 20px rgba(13, 27, 42, 0.04);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.trust-badge i {
+  color: var(--orange);
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* Floating stat chips on Hero Photo */
+.floating-stat {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(235, 84, 37, 0.18);
+  box-shadow: 0 16px 36px rgba(13, 27, 42, 0.14);
+  border-radius: 18px;
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.floating-stat b {
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--orange);
+  font-weight: 800;
+}
+
+.floating-stat small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* Left Social Rail */
+.social-rail {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.social-rail a {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(13, 27, 42, 0.16);
+  transition: transform 0.25s ease;
+}
+
+.social-rail a:hover {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.social-rail .instagram {
+  background: radial-gradient(circle at 30% 110%, #ffd36b, #f34b4b 42%, #c1269d 68%, #325ce8);
+}
+.social-rail .facebook { background: #1877f2; }
+.social-rail .linkedin { background: #0a66c2; }
+.social-rail .whatsapp { background: #25d366; }
+
+/* Floating WhatsApp Pill */
+.wa-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 900;
+  background: #25d366;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 10px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.4);
+  transition: transform 0.25s ease;
+}
+
+.wa-float:hover {
+  transform: translateY(-3px);
+  color: #fff;
+}
+
+.wa-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Cards & Hover lifts */
+.bkf-card {
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid rgba(13, 27, 42, 0.08);
+  box-shadow: 0 12px 32px rgba(13, 27, 42, 0.05);
+  transition: all 0.3s ease;
+}
+
+.bkf-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 45px rgba(13, 27, 42, 0.09);
+  border-color: rgba(235, 84, 37, 0.25);
 }

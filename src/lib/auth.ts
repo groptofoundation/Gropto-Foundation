@@ -49,3 +49,4 @@ export function hasPermission(
   if (userPermissions.includes("all")) return true;
   return userPermissions.includes(requiredPermission);
 }
+

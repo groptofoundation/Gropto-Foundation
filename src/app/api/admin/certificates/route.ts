@@ -103,3 +103,4 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Failed to revoke certificate" }, { status: 500 });
   }
 }
+
