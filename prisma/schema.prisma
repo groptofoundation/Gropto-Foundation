@@ -1,0 +1,407 @@
+// Prisma Schema for Gropto Foundation Digital Platform
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String      @id @default(uuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  roleId       String
+  role         Role        @relation(fields: [roleId], references: [id])
+  status       String      @default("ACTIVE") // ACTIVE, INACTIVE
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  auditLogs    AuditLog[]
+  leads        CrmLead[]   @relation("LeadOwner")
+  tasks        Task[]      @relation("TaskAssignee")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique // SUPER_ADMIN, OPERATIONS_ADMIN, CONTENT_MANAGER, FINANCE_MANAGER, CRM_VOLUNTEER_MANAGER
+  label       String
+  description String
+  permissions String   // JSON array of strings, e.g. ["all"] or ["cms:read", "cms:write", ...]
+  users       User[]
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName  String
+  action    String   // LOGIN, LOGOUT, CREATE, UPDATE, DELETE, EXPORT, REFUND, STATUS_CHANGE
+  module    String   // CMS, CAMPAIGNS, DONATIONS, CRM, VOLUNTEERS, USERS, SETTINGS
+  recordId  String?
+  details   String?  // JSON string
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String   // Text or JSON
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model Location {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "Delhi NCR", "Mumbai"
+  slug        String   @unique
+  state       String
+  address     String
+  phone       String
+  email       String
+  leadPerson  String?
+  mapUrl      String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Programme {
+  id          String    @id @default(uuid())
+  title       String
+  slug        String    @unique
+  tagline     String?
+  description String
+  category    String    // Education, Nutrition, Healthcare, Livelihood, Disaster Relief
+  iconName    String    @default("HeartHandshake")
+  image       String
+  objectives  String?   // JSON or Markdown
+  activities  String?   // JSON or Markdown
+  location    String?
+  outcomes    String?   // JSON or Markdown
+  featured    Boolean   @default(false)
+  status      String    @default("PUBLISHED") // DRAFT, REVIEW, PUBLISHED, ARCHIVED
+  sortOrder   Int       @default(0)
+  projects    Project[]
+  campaigns   Campaign[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Project {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  summary     String
+  description String
+  partnerName String?
+  image       String
+  gallery     String?    // JSON array of image URLs
+  status      String     @default("PUBLISHED") // DRAFT, PUBLISHED
+  featured    Boolean    @default(false)
+  programmeId String?
+  programme   Programme? @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  completedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Campaign {
+  id          String     @id @default(uuid())
+  title       String
+  slug        String     @unique
+  category    String
+  description String
+  story       String
+  image       String
+  goalAmount  Float
+  status      String     @default("ACTIVE") // DRAFT, PENDING, ACTIVE, PAUSED, COMPLETED, ARCHIVED
+  startDate   DateTime   @default(now())
+  endDate     DateTime?
+  useOfFunds  String?    // Breakdown of fund utilization
+  programmeId String?
+  programme   Programme? @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  donations   Donation[]
+  updates     CampaignUpdate[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model CampaignUpdate {
+  id         String   @id @default(uuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title      String
+  content    String
+  imageUrl   String?
+  createdAt  DateTime @default(now())
+}
+
+model Donation {
+  id                 String    @id @default(uuid())
+  publicRef          String    @unique // Non-sequential public receipt code, e.g. GRP-2026-XXXX
+  campaignId         String?
+  campaign           Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  donorName          String
+  donorEmail         String
+  donorPhone         String
+  donorPan           String?
+  donorAddress       String?
+  amount             Float
+  currency           String    @default("INR")
+  status             String    @default("PENDING") // INITIATED, PENDING, SUCCESSFUL, FAILED, REFUNDED
+  paymentMode        String    @default("GATEWAY") // GATEWAY, OFFLINE_CASH, OFFLINE_CHEQUE, OFFLINE_BANK
+  gatewayOrderId     String?
+  gatewayPaymentId   String?
+  gatewaySignature   String?
+  offlineProofUrl    String?
+  offlineApproved    Boolean   @default(false)
+  offlineApprovedBy  String?
+  receiptNumber      String?   @unique
+  refundReason       String?
+  refundDate         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  contactId          String?
+  contact            Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+}
+
+model Contact {
+  id           String          @id @default(uuid())
+  name         String
+  email        String          @unique
+  phone        String?
+  organization String?
+  type         String          @default("DONOR") // DONOR, VOLUNTEER, CSR, GENERAL_ENQUIRY, PROGRAMME_INTEREST
+  notes        String?
+  donations    Donation[]
+  leads        CrmLead[]
+  activities   CrmActivity[]
+  tasks        Task[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model CrmLead {
+  id               String        @id @default(uuid())
+  contactId        String
+  contact          Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  title            String
+  source           String        @default("WEBSITE_FORM") // DONATION, VOLUNTEER_FORM, CSR_FORM, CONTACT_PAGE, DIRECT
+  stage            String        @default("NEW") // NEW, ASSIGNED, CONTACTED, QUALIFIED, PROPOSAL, CONVERTED, CLOSED_LOST
+  priority         String        @default("MEDIUM") // LOW, MEDIUM, HIGH, URGENT
+  ownerId          String?
+  owner            User?         @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  nextFollowUpDate DateTime?
+  estimatedValue   Float?
+  notes            String?
+  activities       CrmActivity[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+model CrmActivity {
+  id          String    @id @default(uuid())
+  contactId   String
+  contact     Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  leadId      String?
+  lead        CrmLead?  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  type        String    // CALL, EMAIL, MEETING, WHATSAPP, NOTE, STATUS_CHANGE
+  description String
+  performedBy String
+  createdAt   DateTime  @default(now())
+}
+
+model Task {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  contactId   String?
+  contact     Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo  User?     @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  dueDate     DateTime?
+  priority    String    @default("MEDIUM") // LOW, MEDIUM, HIGH
+  status      String    @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model VolunteerOpportunity {
+  id           String                 @id @default(uuid())
+  title        String
+  slug         String                 @unique
+  roleType     String                 // On-site, Remote, Hybrid
+  category     String                 // Teaching, Relief Distribution, Healthcare, Social Media
+  skills       String                 // Comma separated
+  location     String
+  capacity     Int                    @default(10)
+  status       String                 @default("OPEN") // OPEN, CLOSED, FILLED
+  description  String
+  requirements String?
+  applications VolunteerApplication[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+}
+
+model VolunteerApplication {
+  id                String                @id @default(uuid())
+  opportunityId     String?
+  opportunity       VolunteerOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  applicantName     String
+  email             String
+  phone             String
+  skills            String
+  availability      String                // Weekends, Full-time, 10 hrs/week
+  preferredLocation String
+  cvUrl             String?
+  notes             String?
+  stage             String                @default("NEW") // NEW, SCREENING, SHORTLISTED, APPROVED, REJECTED
+  hoursServed       Float                 @default(0)
+  certificate       Certificate?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+}
+
+model Certificate {
+  id            String                @id @default(uuid())
+  token         String                @unique // Non-guessable cryptographically secure token e.g. GRP-CRT-9X7B2K4L
+  applicationId String?               @unique
+  application   VolunteerApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  recipientName String
+  roleTitle     String
+  programmeName String
+  hoursServed   Float                 @default(0)
+  issueDate     DateTime              @default(now())
+  qrCodeUrl     String?
+  status        String                @default("ISSUED") // ISSUED, REVOKED
+  revokeReason  String?
+  revokedAt     DateTime?
+  issuedByName  String
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+}
+
+model PartnerOrganisation {
+  id            String   @id @default(uuid())
+  name          String
+  sector        String   // Corporate CSR, Academic, NGO Partner, Healthcare
+  website       String?
+  logoUrl       String?
+  isFeatured    Boolean  @default(true)
+  permissionOnFile Boolean @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model PartnerEnquiry {
+  id             String   @id @default(uuid())
+  orgName        String
+  contactPerson  String
+  designation    String?
+  email          String
+  phone          String
+  sector         String
+  interestArea   String
+  budgetBand     String?  // e.g. "< 5 Lakhs", "5-25 Lakhs", "25 Lakhs - 1 Cr", "> 1 Cr"
+  message        String
+  status         String   @default("NEW") // NEW, CONTACTED, PROPOSAL, PARTNERED, CLOSED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Event {
+  id              String              @id @default(uuid())
+  title           String
+  slug            String              @unique
+  description     String
+  location        String
+  eventDate       DateTime
+  capacity        Int                 @default(100)
+  image           String
+  status          String              @default("UPCOMING") // UPCOMING, ONGOING, COMPLETED, CANCELLED
+  registrations   EventRegistration[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+}
+
+model EventRegistration {
+  id           String   @id @default(uuid())
+  eventId      String
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  attendeeName String
+  email        String
+  phone        String
+  status       String   @default("CONFIRMED") // CONFIRMED, ATTENDED, CANCELLED
+  checkedIn    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model BlogPost {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String   // Markdown / Rich text
+  coverImage  String
+  author      String
+  category    String
+  status      String   @default("PUBLISHED") // DRAFT, PUBLISHED
+  publishedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryAlbum {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String   // Education, Health, Relief, Events
+  coverImage  String
+  images      String   // JSON array of { url, caption, alt, consentConfirmed }
+  consentFlag Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  reviewerName String
+  roleOrTitle  String   // e.g. "Monthly Donor", "Community Beneficiary", "Corporate Partner"
+  rating       Int      @default(5)
+  reviewText   String
+  source       String   @default("Direct") // Direct, Google, Event
+  isApproved   Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model ImpactIndicator {
+  id               String   @id @default(uuid())
+  metric           String   // e.g. "Meals Served", "Children Educated", "Health Camps", "Volunteers Mobilized"
+  unit             String   // e.g. "+", "K+", "Cities"
+  target           Float
+  actual           Float
+  reportingPeriod  String   // e.g. "FY 2025-26"
+  evidenceSource   String   // Internal audit / Distribution logs
+  verifier         String   // Operations Admin
+  lastVerifiedDate DateTime @default(now())
+  isApproved       Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+}
+
+model TeamMember {
+  id          String   @id @default(uuid())
+  name        String
+  designation String
+  bio         String
+  photoUrl    String
+  linkedinUrl String?
+  isLeadership Boolean @default(false)
+  isApproved  Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
