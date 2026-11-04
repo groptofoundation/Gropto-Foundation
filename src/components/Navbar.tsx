@@ -35,19 +35,13 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#FDFAF4]/95 backdrop-blur-md border-b border-[#0D1B2A]/10 shadow-[0_5px_25px_rgba(13,27,42,0.06)] transition-all">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[70px] flex items-center justify-between gap-4">
-        {/* Brand Logo & Wordmark matching reference typography */}
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF7A1A] to-[#EB5425] flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
-            <span className="font-extrabold text-xl tracking-tighter">G</span>
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display font-extrabold text-xl text-[#0D1B2A] tracking-tight">
-              gropto<span className="text-[#EB5425]">.</span>
-            </span>
-            <small className="font-mono text-[8px] font-bold tracking-[0.14em] text-[#667085] uppercase mt-1">
-              Foundation
-            </small>
-          </div>
+        {/* Brand Logo - Official Original Wordmark & Emblem */}
+        <Link href="/" className="flex items-center group shrink-0" aria-label="Gropto Foundation Home">
+          <img
+            src="/logo.png"
+            alt="Gropto Foundation"
+            className="h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+          />
         </Link>
 
         {/* Desktop Navigation Links */}

@@ -77,18 +77,12 @@ export default function AdminLoginPage() {
       <div className="max-w-md w-full space-y-8">
         {/* Logo & Header */}
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500 flex items-center justify-center text-white font-black text-2xl shadow-xl shadow-brand-500/30">
-              G
-            </div>
-            <div className="text-left">
-              <span className="font-extrabold text-2xl text-white tracking-tight leading-none block">
-                gropto<span className="text-brand-500">.</span>
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-400">
-                Foundation Portal
-              </span>
-            </div>
+          <Link href="/" className="inline-flex items-center justify-center">
+            <img
+              src="/logo.png"
+              alt="Gropto Foundation"
+              className="h-12 w-auto object-contain brightness-0 invert"
+            />
           </Link>
 
           <h2 className="mt-6 text-2xl sm:text-3xl font-extrabold text-white">

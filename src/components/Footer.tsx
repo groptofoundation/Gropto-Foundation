@@ -24,18 +24,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800/80">
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#FF7A1A] to-[#EB5425] flex items-center justify-center text-white font-extrabold text-2xl shadow-lg shadow-brand-500/25">
-                G
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-display font-extrabold text-2xl text-white tracking-tight">
-                  gropto<span className="text-[#EB5425]">.</span>
-                </span>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-[#FF7A1A] mt-1">
-                  Foundation
-                </span>
-              </div>
+            <Link href="/" className="flex items-center group">
+              <img
+                src="/logo.png"
+                alt="Gropto Foundation"
+                className="h-11 sm:h-12 w-auto object-contain brightness-0 invert"
+              />
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-400 max-w-sm leading-relaxed">

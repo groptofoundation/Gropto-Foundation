@@ -126,19 +126,16 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
   return (
     <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 min-h-screen border-r border-slate-800">
       {/* Brand Header */}
-      <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-        <Link href="/admin" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white font-black text-base shadow-md">
-            G
-          </div>
-          <div>
-            <div className="font-extrabold text-white text-base tracking-tight leading-none">
-              gropto<span className="text-brand-500">.</span>admin
-            </div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-brand-400 mt-0.5">
-              Control Panel v2.0
-            </div>
-          </div>
+      <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+        <Link href="/admin" className="flex items-center gap-2">
+          <img
+            src="/logo.png"
+            alt="Gropto Foundation"
+            className="h-8 w-auto object-contain brightness-0 invert"
+          />
+          <span className="text-[10px] font-mono font-bold uppercase text-brand-400 bg-slate-800 px-2 py-0.5 rounded ml-auto">
+            Admin
+          </span>
         </Link>
       </div>
 
