@@ -63,35 +63,41 @@ export default function AdminCertificatesPage() {
   };
 
   return (
-    <div className="p-6 sm:p-10 space-y-8 max-w-7xl mx-auto w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <div className="text-xs uppercase font-extrabold tracking-wider text-brand-400">
-            Credential Registry (PRD Section 10)
+    <div className="min-h-full flex flex-col bg-white text-gray-900">
+      {/* Header - Sticky */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-6 sm:px-10 pt-6 pb-4 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 max-w-7xl mx-auto w-full">
+          <div>
+            <div className="text-xs uppercase font-extrabold tracking-wider text-[#EB5425]">
+              Credential Registry (PRD Section 10)
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-0.5">
+              Tamper-Proof Certificates
+            </h1>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Cryptographic non-guessable tokens • Public verification endpoints • Revocation audit trail
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            Tamper-Proof Certificates
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Cryptographic non-guessable tokens • Public verification endpoints • Revocation audit trail
-          </p>
-        </div>
 
-        <Link
-          href="/verify"
-          target="_blank"
-          className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-700 transition-all"
-        >
-          <ExternalLink className="w-3.5 h-3.5 text-brand-400" />
-          <span>Test Public Verification Portal</span>
-        </Link>
-      </div>
+          <Link
+            href="/verify"
+            target="_blank"
+            className="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs px-4 py-2.5 rounded-xl border border-gray-200 transition-all"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-[#EB5425]" />
+            <span>Test Public Verification Portal</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* Scrollable Page Content */}
+      <div className="flex-1 px-6 sm:px-10 py-6 max-w-7xl w-full mx-auto space-y-6">
 
       {/* Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-md">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-950/60 border-b border-slate-800">
+          <table className="w-full text-left text-xs text-gray-700">
+            <thead className="text-[11px] uppercase tracking-wider text-gray-500 bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="py-3 px-5">Verification Token</th>
                 <th className="py-3 px-5">Recipient</th>
@@ -102,57 +108,56 @@ export default function AdminCertificatesPage() {
                 <th className="py-3 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800 font-medium">
+            <tbody className="divide-y divide-gray-100 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-slate-500">
+                  <td colSpan={7} className="text-center py-10 text-gray-400">
                     Loading credential registry...
                   </td>
                 </tr>
               ) : certificates.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-10 text-slate-500">
+                  <td colSpan={7} className="text-center py-10 text-gray-400">
                     No certificates issued yet.
                   </td>
                 </tr>
               ) : (
                 certificates.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-800/40">
-                    <td className="py-3.5 px-5 font-mono text-brand-400 font-bold">
+                  <tr key={c.id} className="hover:bg-orange-50/20">
+                    <td className="py-3.5 px-5 font-mono text-[#EB5425] font-bold">
                       <Link
                         href={`/verify/${c.token}`}
                         target="_blank"
                         className="hover:underline flex items-center gap-1"
                       >
                         <span>{c.token}</span>
-                        <ExternalLink className="w-3 h-3 text-slate-500" />
+                        <ExternalLink className="w-3 h-3 text-gray-400" />
                       </Link>
                     </td>
 
-                    <td className="py-3.5 px-5 font-bold text-white">
+                    <td className="py-3.5 px-5 font-bold text-gray-900">
                       {c.recipientName}
                     </td>
 
                     <td className="py-3.5 px-5">
-                      <div className="text-slate-200">{c.roleTitle}</div>
-                      <div className="text-[10px] text-slate-500">{c.programmeName}</div>
+                      <div className="text-gray-800">{c.roleTitle}</div>
+                      <div className="text-[10px] text-gray-400">{c.programmeName}</div>
                     </td>
 
-                    <td className="py-3.5 px-5 font-bold text-slate-200">
+                    <td className="py-3.5 px-5 font-bold text-gray-900">
                       {c.hoursServed} hrs
                     </td>
 
-                    <td className="py-3.5 px-5 text-slate-400">
+                    <td className="py-3.5 px-5 text-gray-500">
                       {formatDate(c.issueDate)}
                     </td>
 
                     <td className="py-3.5 px-5">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          c.status === "ISSUED"
-                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                            : "bg-red-500/20 text-red-400 border border-red-500/30"
-                        }`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.status === "ISSUED"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-red-50 text-red-700 border border-red-200"
+                          }`}
                       >
                         {c.status === "ISSUED" ? (
                           <>
@@ -175,12 +180,12 @@ export default function AdminCertificatesPage() {
                             setSelectedCert(c);
                             setShowRevokeModal(true);
                           }}
-                          className="text-[11px] font-bold text-red-400 hover:text-red-300 hover:underline"
+                          className="text-[11px] font-bold text-red-600 hover:text-red-700 hover:underline"
                         >
                           Revoke
                         </button>
                       ) : (
-                        <span className="text-[10px] text-slate-500 italic">
+                        <span className="text-[10px] text-gray-400 italic">
                           Revoked: {c.revokeReason}
                         </span>
                       )}
@@ -195,19 +200,19 @@ export default function AdminCertificatesPage() {
 
       {/* Revocation Modal */}
       {showRevokeModal && selectedCert && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 animate-in zoom-in-95">
-            <h3 className="font-extrabold text-lg text-white">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-4 border border-gray-200 shadow-2xl animate-in zoom-in-95">
+            <h3 className="font-extrabold text-lg text-gray-900">
               Revoke Certificate Credential
             </h3>
-            <p className="text-xs text-slate-400">
-              Token: <span className="font-mono text-white">{selectedCert.token}</span> •
-              Recipient: <span className="font-bold text-white">{selectedCert.recipientName}</span>
+            <p className="text-xs text-gray-500">
+              Token: <span className="font-mono text-gray-900 font-bold">{selectedCert.token}</span> •
+              Recipient: <span className="font-bold text-gray-900">{selectedCert.recipientName}</span>
             </p>
 
             <form onSubmit={handleRevoke} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-bold mb-1">
+                <label className="block text-gray-700 font-bold mb-1">
                   Reason for Revocation (Mandatory audit log) *
                 </label>
                 <textarea
@@ -216,7 +221,7 @@ export default function AdminCertificatesPage() {
                   value={revokeReason}
                   onChange={(e) => setRevokeReason(e.target.value)}
                   placeholder="e.g. Failure to complete minimum required volunteer hours."
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2 text-white"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900"
                 ></textarea>
               </div>
 
@@ -224,13 +229,13 @@ export default function AdminCertificatesPage() {
                 <button
                   type="button"
                   onClick={() => setShowRevokeModal(false)}
-                  className="px-4 py-2 rounded-xl text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-gray-500 hover:text-gray-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-2 rounded-xl"
+                  className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2 rounded-xl"
                 >
                   Confirm Revocation
                 </button>
@@ -239,7 +244,7 @@ export default function AdminCertificatesPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
-

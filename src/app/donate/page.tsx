@@ -3,6 +3,13 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import PublicLayout from "@/components/PublicLayout";
+import DonationInfoCard from "@/components/DonationInfoCard";
+import SocialWorkGallery from "@/components/SocialWorkGallery";
+import {
+  DEFAULT_DONATION_INFO,
+  type DonationInfoConfig,
+  type WorkMediaItem,
+} from "@/lib/site-config";
 import { formatCurrency } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import {
@@ -39,6 +46,8 @@ function DonationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedDonation, setCompletedDonation] = useState<any>(null);
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [donationInfo, setDonationInfo] = useState<DonationInfoConfig>(DEFAULT_DONATION_INFO);
+  const [donateMedia, setDonateMedia] = useState<WorkMediaItem[]>([]);
 
   useEffect(() => {
     // Load active campaigns for dropdown
@@ -51,6 +60,20 @@ function DonationForm() {
             const found = data.campaigns.find((c: any) => c.slug === campaignSlug);
             if (found) setSelectedCampaignId(found.id);
           }
+        }
+      })
+      .catch(() => {});
+
+    fetch("/api/site-config", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.donationInfo) setDonationInfo(data.donationInfo);
+        if (Array.isArray(data.workMedia)) {
+          setDonateMedia(
+            data.workMedia.filter(
+              (m: WorkMediaItem) => m.isActive && m.placements?.includes("donate")
+            )
+          );
         }
       })
       .catch(() => {});
@@ -548,7 +571,23 @@ function DonationForm() {
               </div>
             )}
           </div>
+
+          {donationInfo.placements.showOnDonatePage && (
+            <div className="mt-8">
+              <DonationInfoCard info={donationInfo} />
+            </div>
+          )}
         </div>
+
+        {donateMedia.length > 0 && (
+          <div className="mt-12">
+            <SocialWorkGallery
+              items={donateMedia}
+              eyebrow="Where Your Support Goes"
+              heading="See Our Field Work in Action"
+            />
+          </div>
+        )}
       </div>
     </PublicLayout>
   );

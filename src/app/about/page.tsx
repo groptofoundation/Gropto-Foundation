@@ -1,5 +1,7 @@
 import Link from "next/link";
 import PublicLayout from "@/components/PublicLayout";
+import SocialWorkGallery from "@/components/SocialWorkGallery";
+import { getSiteConfig } from "@/lib/site-config";
 import {
   ShieldCheck,
   Eye,
@@ -11,7 +13,13 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-export default function AboutPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AboutPage() {
+  const siteConfig = await getSiteConfig();
+  const aboutMedia = siteConfig.workMedia.filter(
+    (m) => m.isActive && m.placements?.includes("about")
+  );
   return (
     <PublicLayout>
       <div className="bg-gray-50/70 min-h-screen py-12 sm:py-20">
@@ -123,7 +131,60 @@ export default function AboutPage() {
               ))}
             </div>
           </div>
+
+          {/* Trust Deed & Official Charter */}
+          <div className="bg-white rounded-3xl p-8 sm:p-12 border border-gray-200 shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+              <div>
+                <span className="text-xs uppercase font-bold text-brand-600">
+                  Trust Deed & Charter
+                </span>
+                <h3 className="text-2xl font-extrabold text-gray-900 mt-1">
+                  Gropto Foundation — Public Charitable Trust
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold self-start sm:self-auto">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Non-Communal & Secular Trust</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-gray-600">
+              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2">
+                <div className="font-bold text-gray-900">Registered Office & Governance</div>
+                <p className="text-xs leading-relaxed">
+                  <strong>Office Address:</strong> B-230, Trans Yamuna Colony, Rambagh, Agra-282006
+                </p>
+                <p className="text-xs leading-relaxed">
+                  <strong>Trustees (Deed of Trust):</strong> Mr. Arpit Gupta (Author &amp; Managing Trustee), Mr. Ramnivas Gupta, and Mrs. Radha Gupta.
+                </p>
+                <p className="text-xs leading-relaxed">
+                  Established as an irrevocable public educational, cultural, and charitable trust for the benefit of all communities irrespective of caste, creed, or religion, with annual accounts audited by a qualified Chartered Accountant.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200/80 space-y-2">
+                <div className="font-bold text-gray-900">Core Objects Under the Trust Deed</div>
+                <ul className="text-xs space-y-1.5 list-disc pl-4 leading-relaxed">
+                  <li>Healthcare &amp; hospital services, rural health clinics, mobile health units, and traditional therapies (Yoga, Naturopathy, Ayurveda).</li>
+                  <li>Schools, colleges, industrial training centres, teacher training, libraries, and science &amp; technology education.</li>
+                  <li>Support for the underprivileged, widows, elderly, orphans, differently-abled individuals, and employment generation centres.</li>
+                  <li>Animal welfare, shelters, water troughs (Pinjrapols), human rights awareness, and RTI Act 2005 public assistance.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
+
+        {aboutMedia.length > 0 && (
+          <div className="mt-12">
+            <SocialWorkGallery
+              items={aboutMedia}
+              eyebrow="Community Impact"
+              heading="Our Social Work Gallery"
+            />
+          </div>
+        )}
       </div>
     </PublicLayout>
   );

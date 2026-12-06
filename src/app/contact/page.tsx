@@ -1,7 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PublicLayout from "@/components/PublicLayout";
+import DonationInfoCard from "@/components/DonationInfoCard";
+import {
+  DEFAULT_CONTACT_INFO,
+  DEFAULT_DONATION_INFO,
+  DEFAULT_SOCIAL_LINKS,
+  type ContactInfoConfig,
+  type DonationInfoConfig,
+  type SocialLinkItem,
+} from "@/lib/site-config";
 import {
   MapPin,
   Phone,
@@ -11,9 +20,28 @@ import {
   CheckCircle2,
   ArrowRight,
   ShieldCheck,
+  Instagram,
+  Facebook,
+  Linkedin,
+  Youtube,
+  Globe,
 } from "lucide-react";
 
 export default function ContactPage() {
+  const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(DEFAULT_SOCIAL_LINKS);
+  const [contactInfo, setContactInfo] = useState<ContactInfoConfig>(DEFAULT_CONTACT_INFO);
+  const [donationInfo, setDonationInfo] = useState<DonationInfoConfig>(DEFAULT_DONATION_INFO);
+
+  useEffect(() => {
+    fetch("/api/site-config", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.socialLinks)) setSocialLinks(data.socialLinks);
+        if (data.contactInfo) setContactInfo(data.contactInfo);
+        if (data.donationInfo) setDonationInfo(data.donationInfo);
+      })
+      .catch(() => {});
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -80,7 +108,7 @@ export default function ContactPage() {
                     <div>
                       <div className="font-bold text-gray-900">Registered Office:</div>
                       <div className="mt-0.5 leading-relaxed">
-                        Gropto House, Plot 42, Sector 18, Institutional Hub, New Delhi 110025, India
+                        {contactInfo.officeAddress}
                       </div>
                     </div>
                   </div>
@@ -89,8 +117,8 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5 text-brand-500 mt-0.5 shrink-0" />
                     <div>
                       <div className="font-bold text-gray-900">Official Helpline:</div>
-                      <a href="tel:+919810024567" className="text-brand-600 hover:underline">
-                        +91 98100 24567
+                      <a href={`tel:${contactInfo.phone.replace(/\s+/g, "")}`} className="text-brand-600 hover:underline">
+                        {contactInfo.phone}
                       </a>
                       <div className="text-xs text-gray-400 mt-0.5">Mon – Sat, 9:30 AM to 6:30 PM</div>
                     </div>
@@ -100,8 +128,8 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5 text-brand-500 mt-0.5 shrink-0" />
                     <div>
                       <div className="font-bold text-gray-900">General Enquiries:</div>
-                      <a href="mailto:connect@groptofoundation.org" className="text-brand-600 hover:underline">
-                        connect@groptofoundation.org
+                      <a href={`mailto:${contactInfo.email}`} className="text-brand-600 hover:underline">
+                        {contactInfo.email}
                       </a>
                     </div>
                   </div>
@@ -111,17 +139,50 @@ export default function ContactPage() {
                     <div>
                       <div className="font-bold text-gray-900">WhatsApp Desk:</div>
                       <a
-                        href="https://wa.me/919810024567"
+                        href={contactInfo.whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="text-[#25D366] hover:underline font-semibold"
                       >
-                        +91 98100 24567 (Click to chat)
+                        {contactInfo.phone} (Click to chat)
                       </a>
                     </div>
                   </div>
+
+                  <div className="pt-3 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {socialLinks
+                      .filter((s) => s.isActive && s.showInContact)
+                      .map((item) => (
+                        <a
+                          key={item.id}
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold text-gray-700 hover:text-brand-600 bg-gray-50 hover:bg-orange-50 px-3 py-2.5 rounded-xl border border-gray-200 transition-colors min-w-0"
+                        >
+                          {item.platform === "instagram" ? (
+                            <Instagram className="w-4 h-4 text-[#EB5425] shrink-0" />
+                          ) : item.platform === "facebook" ? (
+                            <Facebook className="w-4 h-4 text-[#1877F2] shrink-0" />
+                          ) : item.platform === "whatsapp" ? (
+                            <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                          ) : item.platform === "linkedin" ? (
+                            <Linkedin className="w-4 h-4 text-[#0A66C2] shrink-0" />
+                          ) : item.platform === "youtube" ? (
+                            <Youtube className="w-4 h-4 text-red-600 shrink-0" />
+                          ) : (
+                            <Globe className="w-4 h-4 text-[#EB5425] shrink-0" />
+                          )}
+                          <span className="truncate">{item.label}</span>
+                        </a>
+                      ))}
+                  </div>
                 </div>
               </div>
+
+              {donationInfo.placements.showOnContactPage && (
+                <DonationInfoCard info={donationInfo} />
+              )}
 
               {/* Grievance Note */}
               <div className="p-6 rounded-3xl bg-slate-900 text-white shadow-xl space-y-2">

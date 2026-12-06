@@ -2,16 +2,67 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { MessageCircle, Heart, ArrowUp, Instagram, Facebook, Linkedin } from "lucide-react";
+import {
+  MessageCircle,
+  Heart,
+  ArrowUp,
+  Instagram,
+  Facebook,
+  Linkedin,
+  Youtube,
+  Globe,
+} from "lucide-react";
+import {
+  DEFAULT_CONTACT_INFO,
+  DEFAULT_SOCIAL_LINKS,
+  type ContactInfoConfig,
+  type SocialLinkItem,
+} from "@/lib/site-config";
+
+function renderRailIcon(platform: string) {
+  switch (platform) {
+    case "instagram":
+      return <Instagram className="w-5 h-5 text-white" />;
+    case "facebook":
+      return <Facebook className="w-5 h-5 text-white" />;
+    case "linkedin":
+      return <Linkedin className="w-5 h-5 text-white" />;
+    case "youtube":
+      return <Youtube className="w-5 h-5 text-white" />;
+    case "whatsapp":
+      return <MessageCircle className="w-5 h-5 text-white fill-white" />;
+    default:
+      return <Globe className="w-5 h-5 text-white" />;
+  }
+}
+
+function getRailClass(platform: string) {
+  if (platform === "instagram") return "instagram";
+  if (platform === "facebook") return "facebook";
+  if (platform === "linkedin") return "linkedin";
+  if (platform === "whatsapp") return "whatsapp";
+  return "bg-[#EB5425]";
+}
 
 export default function FloatingWidgets() {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(DEFAULT_SOCIAL_LINKS);
+  const [contactInfo, setContactInfo] = useState<ContactInfoConfig>(DEFAULT_CONTACT_INFO);
 
   useEffect(() => {
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 350);
     };
     window.addEventListener("scroll", handleScroll);
+
+    fetch("/api/site-config", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.socialLinks)) setSocialLinks(data.socialLinks);
+        if (data.contactInfo) setContactInfo(data.contactInfo);
+      })
+      .catch(() => {});
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -19,55 +70,30 @@ export default function FloatingWidgets() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const railSocials = socialLinks.filter((s) => s.isActive && s.showInSocialRail);
+
   return (
     <>
       {/* 1. Left Vertical Social Rail (Matching reference site) */}
       <aside className="social-rail hidden md:flex" aria-label="Social links">
-        <a
-          href="https://instagram.com"
-          target="_blank"
-          rel="noreferrer"
-          className="instagram"
-          aria-label="Instagram"
-          title="Follow us on Instagram"
-        >
-          <Instagram className="w-5 h-5 text-white" />
-        </a>
-        <a
-          href="https://facebook.com"
-          target="_blank"
-          rel="noreferrer"
-          className="facebook"
-          aria-label="Facebook"
-          title="Connect on Facebook"
-        >
-          <Facebook className="w-5 h-5 text-white" />
-        </a>
-        <a
-          href="https://linkedin.com"
-          target="_blank"
-          rel="noreferrer"
-          className="linkedin"
-          aria-label="LinkedIn"
-          title="Network on LinkedIn"
-        >
-          <Linkedin className="w-5 h-5 text-white" />
-        </a>
-        <a
-          href="https://wa.me/919810024567?text=Hello%20Gropto%20Foundation,%20I%20would%20like%20to%20connect."
-          target="_blank"
-          rel="noreferrer"
-          className="whatsapp"
-          aria-label="WhatsApp"
-          title="Direct WhatsApp"
-        >
-          <MessageCircle className="w-5 h-5 text-white fill-white" />
-        </a>
+        {railSocials.map((item) => (
+          <a
+            key={item.id}
+            href={item.url}
+            target="_blank"
+            rel="noreferrer"
+            className={getRailClass(item.platform)}
+            aria-label={item.label}
+            title={item.label}
+          >
+            {renderRailIcon(item.platform)}
+          </a>
+        ))}
       </aside>
 
       {/* 2. Floating WhatsApp Pill (Bottom Right) */}
       <a
-        href="https://wa.me/919810024567?text=Hello%20Gropto%20Foundation,%20I%20would%20like%20to%20know%20more%20about%20your%20programmes."
+        href={`${contactInfo.whatsappUrl}?text=Hello%20Gropto%20Foundation,%20I%20would%20like%20to%20know%20more%20about%20your%20programmes.`}
         target="_blank"
         rel="noreferrer"
         className="wa-float"
@@ -91,17 +117,19 @@ export default function FloatingWidgets() {
       )}
 
       {/* 4. Sticky Mobile Donate Bar (Small screens only) */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FDFAF4]/95 backdrop-blur-md border-t border-gray-200 p-3 shadow-2xl flex items-center justify-between gap-3">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FDFAF4]/95 backdrop-blur-md border-t border-gray-200 px-4 py-2.5 shadow-xl flex items-center justify-between gap-3">
         <div className="flex flex-col">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 font-bold">Direct Impact</span>
-          <span className="text-xs font-bold text-[#0D1B2A]">100% Verified Progress</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 font-bold">
+            Direct Impact
+          </span>
+          <span className="text-xs font-bold text-[#0D1B2A]">Public Charitable Trust</span>
         </div>
         <Link
           href="/donate"
-          className="flex items-center gap-1.5 bg-[#EB5425] hover:bg-[#d94214] text-white font-black text-xs px-5 py-2.5 rounded-full shadow-lg shadow-[#EB5425]/30"
+          className="flex items-center gap-1.5 bg-[#EB5425] hover:bg-[#d84417] active:scale-95 text-white font-extrabold text-xs px-4 py-2 rounded-full shadow-md shadow-orange-500/20 whitespace-nowrap shrink-0 border border-orange-400/30 transition-all"
         >
-          <Heart className="w-3.5 h-3.5 fill-white" />
-          <span>Donate Now</span>
+          <Heart className="w-3.5 h-3.5 fill-white shrink-0" />
+          <span className="tracking-wide">Donate Now</span>
         </Link>
       </div>
     </>

@@ -209,7 +209,7 @@ a {
   white-space: nowrap;
 }
 
-/* Left Social Rail */
+/* Left Social Rail - Desktop Only */
 .social-rail {
   position: fixed;
   left: 14px;
@@ -219,6 +219,12 @@ a {
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+
+@media (max-width: 1024px) {
+  .social-rail {
+    display: none !important;
+  }
 }
 
 .social-rail a {
@@ -289,4 +295,22 @@ a {
   transform: translateY(-4px);
   box-shadow: 0 20px 45px rgba(13, 27, 42, 0.09);
   border-color: rgba(235, 84, 37, 0.25);
+}
+
+/* Hide Google Translate top banner & tooltips for seamless EN/HI switching */
+.goog-te-banner-frame.skiptranslate,
+iframe.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.goog-te-gadget {
+  display: none !important;
+}
+
+body {
+  top: 0px !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  box-shadow: none !important;
 }

@@ -39,7 +39,30 @@ export async function getCurrentUser(): Promise<SessionPayload | null> {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifyToken(token);
+  const payload = verifyToken(token);
+  if (!payload) return null;
+
+  try {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      include: { role: true },
+    });
+
+    if (!dbUser || dbUser.status !== "ACTIVE") {
+      return null;
+    }
+
+    return {
+      userId: dbUser.id,
+      name: dbUser.name,
+      email: dbUser.email,
+      roleName: dbUser.role.name,
+      roleLabel: dbUser.role.label,
+      permissions: JSON.parse(dbUser.role.permissions || "[]"),
+    };
+  } catch {
+    return payload;
+  }
 }
 
 export function hasPermission(

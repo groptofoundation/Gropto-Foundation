@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PublicLayout from "@/components/PublicLayout";
+import SocialWorkGallery from "@/components/SocialWorkGallery";
+import { getSiteConfig } from "@/lib/site-config";
 import {
   Heart,
   ArrowRight,
@@ -11,7 +13,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const iconMap: Record<string, any> = {
   Utensils,
@@ -23,10 +25,16 @@ const iconMap: Record<string, any> = {
 };
 
 export default async function ProgrammesIndexPage() {
-  const programmes = await prisma.programme.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [programmes, siteConfig] = await Promise.all([
+    prisma.programme.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getSiteConfig(),
+  ]);
+  const programmesMedia = siteConfig.workMedia.filter(
+    (m) => m.isActive && m.placements?.includes("programmes")
+  );
 
   return (
     <PublicLayout>
@@ -98,6 +106,16 @@ export default async function ProgrammesIndexPage() {
             })}
           </div>
         </div>
+
+        {programmesMedia.length > 0 && (
+          <div className="mt-14">
+            <SocialWorkGallery
+              items={programmesMedia}
+              eyebrow="Field Documentation"
+              heading="Photos & Videos from Our Programmes"
+            />
+          </div>
+        )}
       </div>
     </PublicLayout>
   );

@@ -18,6 +18,7 @@ import {
   LogOut,
   FolderKanban,
   CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -33,7 +34,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
   // Determine visibility per PRD Section 15
   const canAccess = (requiredRoles: string[]) => {
-    if (role === "SUPER_ADMIN") return true;
+    if (!role || role === "SUPER_ADMIN") return true;
     return requiredRoles.includes(role);
   };
 
@@ -48,19 +49,19 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       title: "Website CMS",
       href: "/admin/cms",
       icon: FileText,
-      allowed: canAccess(["CONTENT_MANAGER"]),
+      allowed: canAccess(["CONTENT_MANAGER", "OPERATIONS_ADMIN"]),
     },
     {
       title: "Programmes & Projects",
       href: "/admin/programmes",
       icon: FolderKanban,
-      allowed: canAccess(["OPERATIONS_ADMIN"]),
+      allowed: canAccess(["OPERATIONS_ADMIN", "CONTENT_MANAGER"]),
     },
     {
       title: "Campaigns & Goals",
       href: "/admin/campaigns",
       icon: Heart,
-      allowed: canAccess(["FINANCE_MANAGER"]),
+      allowed: canAccess(["FINANCE_MANAGER", "OPERATIONS_ADMIN"]),
     },
     {
       title: "Donations & Receipts",
@@ -84,13 +85,13 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       title: "Certificates (Tamper-Proof)",
       href: "/admin/certificates",
       icon: Award,
-      allowed: canAccess(["CRM_VOLUNTEER_MANAGER"]),
+      allowed: canAccess(["CRM_VOLUNTEER_MANAGER", "OPERATIONS_ADMIN"]),
     },
     {
       title: "CSR & Institutional",
       href: "/admin/csr",
       icon: Building2,
-      allowed: canAccess(["CRM_VOLUNTEER_MANAGER"]),
+      allowed: canAccess(["CRM_VOLUNTEER_MANAGER", "OPERATIONS_ADMIN"]),
     },
     {
       title: "Impact & Evidence",
@@ -99,7 +100,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       allowed: canAccess(["OPERATIONS_ADMIN"]),
     },
     {
-      title: "Users & Roles (5 Profiles)",
+      title: "Users & Roles",
       href: "/admin/users",
       icon: ShieldAlert,
       allowed: canAccess([]), // Super admin only
@@ -124,32 +125,32 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
   };
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 min-h-screen border-r border-slate-800">
+    <aside className="w-64 bg-white text-gray-800 flex flex-col shrink-0 h-screen sticky top-0 border-r border-gray-200 shadow-sm z-30 select-none">
       {/* Brand Header */}
-      <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-white">
         <Link href="/admin" className="flex items-center gap-2">
           <img
             src="/logo.png"
             alt="Gropto Foundation"
-            className="h-8 w-auto object-contain brightness-0 invert"
+            className="h-9 w-auto object-contain"
           />
-          <span className="text-[10px] font-mono font-bold uppercase text-brand-400 bg-slate-800 px-2 py-0.5 rounded ml-auto">
-            Admin
-          </span>
         </Link>
+        <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#EB5425] bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+          Admin
+        </span>
       </div>
 
       {/* User Role Badge */}
-      <div className="p-4 mx-3 my-3 rounded-xl bg-slate-800/70 border border-slate-700/50">
-        <div className="text-xs text-slate-400">Signed in as:</div>
-        <div className="text-sm font-bold text-white truncate">{user.name}</div>
-        <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 text-[11px] font-semibold border border-brand-500/30">
+      <div className="p-3.5 mx-3 my-3 rounded-xl bg-orange-50/70 border border-orange-200/60">
+        <div className="text-[11px] font-medium text-gray-500">Signed in as:</div>
+        <div className="text-xs font-bold text-gray-900 truncate">{user.name}</div>
+        <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EB5425]/10 text-[#EB5425] text-[10px] font-bold border border-[#EB5425]/20">
           {user.roleLabel}
         </div>
       </div>
 
       {/* Navigation Links */}
-      <nav className="flex-1 px-3 space-y-1 overflow-y-auto py-2">
+      <nav className="flex-1 px-3 space-y-1 overflow-y-auto py-1">
         {navItems
           .filter((item) => item.allowed)
           .map((item) => {
@@ -159,13 +160,13 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isActive
-                    ? "bg-brand-500 text-white shadow-md shadow-brand-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/60"
+                    ? "bg-[#EB5425] text-white shadow-sm shadow-[#EB5425]/30 font-bold"
+                    : "text-gray-600 hover:text-[#EB5425] hover:bg-orange-50/70"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-gray-500 group-hover:text-[#EB5425]"}`} />
                 <span className="truncate">{item.title}</span>
               </Link>
             );
@@ -173,17 +174,18 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       </nav>
 
       {/* Bottom Logout & View Public Site */}
-      <div className="p-4 border-t border-slate-800 space-y-2">
+      <div className="p-3.5 border-t border-gray-200 space-y-2 bg-white">
         <Link
           href="/"
           target="_blank"
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-gray-50 hover:bg-orange-50 text-xs font-bold text-gray-700 hover:text-[#EB5425] border border-gray-200 transition-colors"
         >
-          <span>View Public Site ↗</span>
+          <span>View Public Site</span>
+          <ExternalLink className="w-3.5 h-3.5" />
         </Link>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -192,4 +194,3 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
     </aside>
   );
 }
-

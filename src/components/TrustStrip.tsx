@@ -4,13 +4,13 @@ interface TrustStripProps {
 
 export default function TrustStrip({ showComplianceBadges = false }: TrustStripProps) {
   const runnerItems = [
-    "Government Registered NGO",
+    "Irrevocable Public Charitable Trust",
+    "Registered Office: Agra, Uttar Pradesh",
+    "Non-Communal & Secular Organisation",
+    "Annual Chartered Accountant Audit (1 Apr – 31 Mar)",
+    "Healthcare, Education, Welfare & Animal Care",
     "Radical Fund Transparency",
-    "Audited Impact Outcomes",
     "Verified Field Execution",
-    "Cryptographic Certificates",
-    "Zero Guesswork NGO",
-    "100% Server Reconciled Donations",
   ];
 
   return (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PublicLayout from "@/components/PublicLayout";
+import DonationInfoCard from "@/components/DonationInfoCard";
+import { getSiteConfig } from "@/lib/site-config";
 import { formatCurrency } from "@/lib/utils";
 import {
   Heart,
@@ -20,7 +22,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const iconMap: Record<string, any> = {
   Utensils,
@@ -32,6 +34,14 @@ const iconMap: Record<string, any> = {
 };
 
 export default async function HomePage() {
+  const siteConfig = await getSiteConfig();
+  const homepageMedia = siteConfig.workMedia.filter(
+    (m) => m.isActive && m.placements?.includes("homepage")
+  );
+  const instagramLink =
+    siteConfig.socialLinks.find((s) => s.platform === "instagram" && s.isActive)?.url ||
+    "https://www.instagram.com/gropto.officials?fqnt=MW41YTZ6bzVqdnV2bA==";
+
   // 1. Fetch Impact Indicators
   const impactCounters = await prisma.impactIndicator.findMany({
     where: { isApproved: true },
@@ -109,9 +119,9 @@ export default async function HomePage() {
               </h1>
 
               <p className="text-base sm:text-[17px] text-[#667085] leading-[1.72] max-w-[530px]">
-                Based in Delhi NCR, Gropto Foundation empowers children, families, women,
-                and vulnerable communities through evidence-backed nutrition, digital classrooms,
-                and emergency relief programmes.
+                Headquartered in Agra (B-230, Trans Yamuna Colony, Rambagh), Gropto Foundation
+                is an irrevocable public educational, cultural, and charitable trust empowering
+                communities through healthcare, education, social welfare, animal care, and public awareness.
               </p>
 
               {/* Dual Action Buttons */}
@@ -486,7 +496,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {teamMembers.map((member) => (
               <article
                 key={member.id}
@@ -626,62 +636,70 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {siteConfig.donationInfo.placements.showOnHomepage && (
+        <section className="py-12 bg-[#FDFAF4] border-t border-[#0D1B2A]/5">
+          <div className="max-w-[960px] mx-auto px-5 sm:px-8">
+            <DonationInfoCard info={siteConfig.donationInfo} />
+          </div>
+        </section>
+      )}
+
       {/* ========================================================
-          SECTION 10: FROM INSTAGRAM (instagram-showcase-section)
+          SECTION 10: FROM INSTAGRAM & SOCIAL WORK MEDIA
       ======================================================== */}
       <section className="py-16 sm:py-20 bg-white border-t border-[#0D1B2A]/5">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
             <div>
               <div className="eyebrow">
-                From Instagram
+                From Instagram & Field Gallery
               </div>
               <h2 className="section-title">
                 Follow Our Work in <em className="text-[#EB5425]">Action</em>
               </h2>
             </div>
             <a
-              href="https://instagram.com"
+              href={instagramLink}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#EB5425] hover:underline"
             >
-              <span>Follow @groptofoundation on Instagram</span>
+              <span>Follow @gropto.officials on Instagram</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                img: "https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=600&q=80",
-                caption: "1,500 hot nutritious khichdi bowls served in Rohini cluster today. Warm smiles all around!",
-              },
-              {
-                img: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80",
-                caption: "Interactive science experiments at our Shiksha Setu center. Future innovators in the making.",
-              },
-              {
-                img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80",
-                caption: "Free preventive eye and dental checkup camp organized in partnership with local medical interns.",
-              },
-              {
-                img: "https://images.unsplash.com/photo-1532629345422-7515f3d16bb7?auto=format&fit=crop&w=600&q=80",
-                caption: "Winter relief drive: Night distribution of thermal blankets to homeless families on Delhi streets.",
-              },
-            ].map((post, idx) => (
+            {homepageMedia.map((post) => (
               <div
-                key={idx}
-                className="group relative rounded-2xl overflow-hidden shadow-xs border border-gray-100 aspect-square"
+                key={post.id}
+                className="group relative rounded-2xl overflow-hidden shadow-xs border border-gray-100 aspect-square bg-gray-900"
               >
-                <img
-                  src={post.img}
-                  alt="Gropto field update"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white">
-                  <p className="text-xs leading-snug line-clamp-3">{post.caption}</p>
-                </div>
+                {post.type === "video" ? (
+                  <video
+                    src={post.url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={post.url}
+                    alt={post.title || post.caption || "Gropto field update"}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
+                {post.type !== "video" && post.caption && (
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-end text-white pointer-events-none">
+                    <p className="text-xs leading-snug line-clamp-3">{post.caption}</p>
+                  </div>
+                )}
+                {post.type === "video" && post.caption && (
+                  <div className="absolute top-2.5 left-2.5 right-2.5 bg-black/70 backdrop-blur-xs text-white text-[11px] px-2.5 py-1.5 rounded-lg line-clamp-2 pointer-events-none">
+                    {post.caption}
+                  </div>
+                )}
               </div>
             ))}
           </div>

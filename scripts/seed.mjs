@@ -601,7 +601,7 @@ async function main() {
   // 12. Team Members (PRD Section 7 item 10)
   const team = [
     {
-      name: "Dr. Arvind Saxena",
+      name: "Arpit Gupta",
       designation: "Managing Trustee & Founder",
       bio: "Development sector veteran with 25+ years in public health, humanitarian aid, and social enterprise governance.",
       photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
